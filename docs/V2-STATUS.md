@@ -2870,8 +2870,12 @@ Belege oben in „Pakete“ und „Release“. Notes-Tor: der Remote-ID-Abschnit
 - Tests rot vorher (3 von 3, Meldungen zeigen das flache Ziel); Sabotage `targetFolder` → flach: 3 rot; ohne
   Elternkette: 1 rot. `existingIndex` entfernt (kein Aufrufer mehr), sein Seiten-Test (1 200 Einträge, 3 Seiten)
   läuft jetzt gegen `folderIndex`.
-- **Am Gerät nicht gemessen:** Upload in einen eben per `createFolder` angelegten Unterordner. Gemessen sind nur die
-  Teile (`createFolder` per Live-Probe, Upload in vorhandene Ordner). Vor einem Release mit dieser Änderung messen.
+- **Am Gerät gemessen (28.10., 21:02, Produktionsbau `2f851de`, echtes Fenster, leeres Profil, nas-test per LAN-IP):**
+  Quelle `zima-backup-probe-<zeit>/{top.jpg, cam-a/IMG_0001.jpg, cam-b/IMG_0001.jpg, cam-b/2026/IMG_0001.jpg}`, alle
+  777 Byte, Inhalte verschieden. Lauf 1: „4 of 4 · 0 skipped · 0 failed“; Lauf 2: „0 of 4 · 4 skipped“, jeder Hinweis
+  mit seinem eigenen Zielordner. Auf der Box (`find` + `sha256sum` per ssh): Ordner `cam-a`, `cam-b`, `cam-b/2026`
+  angelegt, alle 4 Prüfsummen gleich den lokalen. Ziel war die Fotobibliothek `/media/ZimaOS-HD`; Testordner danach
+  entfernt (0 übrig). Nicht am Gerät gefahren: der alte Bau als Gegenprobe (die Sabotagen oben decken das ab).
 - **Roter Testlauf vom Vormittag nachgestellt:** kalter vite-Cache (`node_modules/.vite` entfernt) → grün 1,64 s
   (warm 1,54 s) — nicht die Ursache. Bekannt: Start 15:44:55, 12 s nach `npm install` (Neuschreiben von
   `node_modules`); Ursache weiter ungemessen.
