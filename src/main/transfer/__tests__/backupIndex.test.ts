@@ -39,14 +39,16 @@ const page = (from: number, count: number, all: number): Response =>
       }),
   }) as Response
 
-describe('existingIndex', () => {
+describe('folderIndex', () => {
   it('knows every file of a destination larger than one page', async () => {
     fetchMock
       .mockResolvedValueOnce(page(0, 500, 1_200))
       .mockResolvedValueOnce(page(500, 500, 1_200))
       .mockResolvedValueOnce(page(1_000, 200, 1_200))
-    const { existingIndex } = await import('../backupQueue')
-    const index = await existingIndex({ host: 'device.local', port: 80, token: 't' }, '/DATA/Backup')
+    const { folderIndex } = await import('../backupFolders')
+    const listed = await folderIndex({ host: 'device.local', port: 80, token: 't' }, '/DATA/Backup').ensure('/DATA/Backup')
+    if (!listed.ok) throw new Error('listing failed')
+    const index = listed.value
     expect(index.size).toBe(1_200)
     // A file from the LAST page — the one the one-page version never saw.
     expect(index.get('img1199.jpg')).toBe(1_299)

@@ -2857,3 +2857,23 @@ Belege oben in „Pakete“ und „Release“. Notes-Tor: der Remote-ID-Abschnit
 - Befund unterwegs: das Release-Tor listete PR #18 („Minor changes“, 2026-10-17) als unbeantwortet — nicht beurteilt.
 - Offen aus den Produktbefunden: Backup legt Unterordner flach ab (`backupQueue.ts:220`, `basename`), unverändert.
 - Nicht gemessen: Remote-ID-Erstbeitritt mit dem fertigen 2.0.7-Paket (gemessen am Fix-Build `b175eb2`).
+
+## 2026-10-28 — nach 2.0.7: Backup behält die Ordnerstruktur (nicht veröffentlicht)
+
+- **Fehler (offen seit der Video-Faktenprüfung 08.10.):** `scan()` berechnete den Pfad relativ zum gewählten Ordner,
+  `start()` nahm nur `basename` — alle Unterordner landeten flach im Ziel; `cam-a/IMG_0001.jpg` und
+  `cam-b/IMG_0001.jpg` gleicher Größe: die zweite „schon auf dem Gerät“, obwohl nur die erste es war.
+- **Jetzt** (`backupFolders.ts`): Ziel = `<Ziel>/<Unterordner>`; Duplikatabgleich je Zielordner (eine Auflistung je
+  Ordner, alle Seiten); fehlende Ordner Ebene für Ebene per `createFolder` ab dem nächsten vorhandenen; scheitert das,
+  ist die Datei `failed` mit Ordner im Grund — nie flach hochgeladen. Dateien direkt im gewählten Ordner gehen wie
+  bisher ins Ziel selbst (vorhandene Backups bleiben als Duplikate erkannt). Hinweise nennen die Datei mit Unterordner.
+- Tests rot vorher (3 von 3, Meldungen zeigen das flache Ziel); Sabotage `targetFolder` → flach: 3 rot; ohne
+  Elternkette: 1 rot. `existingIndex` entfernt (kein Aufrufer mehr), sein Seiten-Test (1 200 Einträge, 3 Seiten)
+  läuft jetzt gegen `folderIndex`.
+- **Am Gerät nicht gemessen:** Upload in einen eben per `createFolder` angelegten Unterordner. Gemessen sind nur die
+  Teile (`createFolder` per Live-Probe, Upload in vorhandene Ordner). Vor einem Release mit dieser Änderung messen.
+- **Roter Testlauf vom Vormittag nachgestellt:** kalter vite-Cache (`node_modules/.vite` entfernt) → grün 1,64 s
+  (warm 1,54 s) — nicht die Ursache. Bekannt: Start 15:44:55, 12 s nach `npm install` (Neuschreiben von
+  `node_modules`); Ursache weiter ungemessen.
+- **ZeroTier-Testmitglieder auf nas-test:** nach dem Zurücksetzen der Remote ID (Rückmeldung 28.10.) hat der Controller nur noch ein Netz
+  (angelegt 16:57) mit der Box als einzigem Mitglied — die Testidentitäten sind mit dem alten Netz weg.

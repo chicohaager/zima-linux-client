@@ -5,7 +5,7 @@ import { isVisualName } from '@shared/media'
 import { isErr, ok, type Result } from '@shared/result'
 import { logger } from '@main/logging/logger'
 import type { DeviceContext } from '@main/zima/client'
-import { listEveryEntry } from '@main/zima/files'
+import { folderIndex, targetFolder } from './backupFolders'
 import { uploadFile } from './upload'
 
 /**
@@ -139,32 +139,6 @@ const scan = async (
   return found
 }
 
-/**
- * Reads the destination once and indexes it by name and size.
- *
- * One listing instead of one request per file: with 5000 photos the per-file variant makes
- * 5000 round trips before the first byte is uploaded.
- */
-export const existingIndex = async (
-  ctx: DeviceContext,
-  destination: string,
-): Promise<Map<string, number>> => {
-  const index = new Map<string, number>()
-  // Every page: with one page of 1 000, file 1 001 onward was never recognised as present.
-  const page = await listEveryEntry(ctx, { path: destination })
-  if (isErr(page)) {
-    // A destination we cannot list is not a reason to stop: it may simply not exist yet. The
-    // consequence is that nothing can be recognised as a duplicate, which is the safe
-    // direction — it uploads too much rather than too little.
-    logger.info('backup.destination-unlistable', { destination, kind: page.error.kind })
-    return index
-  }
-  for (const entry of page.value.entries) {
-    if (!entry.isDir) index.set(entry.name, entry.size)
-  }
-  return index
-}
-
 export const cancel = (): BackupStatus => {
   if (controller !== null) controller.abort()
   return status
@@ -195,7 +169,7 @@ export const start = async (
 
   try {
     const candidates = await scan(params.sources, notes)
-    const existing = await existingIndex(ctx, params.destination)
+    const folders = folderIndex(ctx, params.destination)
     const bytesTotal = candidates.reduce((sum, candidate) => sum + candidate.size, 0)
 
     status = { ...status, phase: 'uploading', total: candidates.length, bytesTotal, notes: [...notes] }
@@ -218,16 +192,29 @@ export const start = async (
       }
 
       const name = basename(candidate.localPath)
-      status = { ...status, currentFile: name }
+      // Shown with its subfolder: "IMG_0001.jpg skipped" is ambiguous when two cameras wrote it.
+      const shown = candidate.relativePath
+      status = { ...status, currentFile: shown }
 
-      const already = existing.get(name)
+      const folder = targetFolder(params.destination, candidate.relativePath)
+      const existing = await folders.ensure(folder)
+      if (isErr(existing)) {
+        // Never upload it flat instead — that is the fault this replaced.
+        failed += 1
+        bytesSent += candidate.size
+        notes.push({ file: shown, outcome: 'failed', detail: `${existing.error.kind}: ${existing.error.message}` })
+        status = { ...status, failed, bytesSent, notes: [...notes] }
+        continue
+      }
+
+      const already = existing.value.get(name)
       if (already === candidate.size) {
         skipped += 1
         bytesSent += candidate.size
         notes.push({
-          file: name,
+          file: shown,
           outcome: 'skipped-duplicate',
-          detail: `same name and size (${candidate.size} bytes) already on the device`,
+          detail: `same name and size (${candidate.size} bytes) already in ${folder} on the device`,
         })
         status = { ...status, skipped, bytesSent, notes: [...notes] }
         continue
@@ -235,7 +222,7 @@ export const start = async (
 
       const result = await uploadFile(ctx, {
         localPath: candidate.localPath,
-        destination: params.destination,
+        destination: folder,
         signal: controller.signal,
         onProgress: (progress) => {
           status = { ...status, bytesSent: bytesSent + progress.bytesSent }
@@ -247,7 +234,7 @@ export const start = async (
           return ok(status)
         }
         failed += 1
-        notes.push({ file: name, outcome: 'failed', detail: `${result.error.kind}: ${result.error.message}` })
+        notes.push({ file: shown, outcome: 'failed', detail: `${result.error.kind}: ${result.error.message}` })
       } else {
         uploaded += 1
       }
