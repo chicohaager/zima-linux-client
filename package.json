@@ -143,7 +143,8 @@
     },
     "rpm": {
       "fpm": [
-        "--license=MIT"
+        "--license=MIT",
+        "--rpm-rpmbuild-define=_buildhost zima-linux-client-build"
       ],
       "depends": [
         "gtk3",
