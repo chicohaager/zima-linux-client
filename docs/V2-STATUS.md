@@ -68,7 +68,11 @@ postinst            aus dem GEBAUTEN .deb gelesen: enthält die vollständige
                     chrome-sandbox, apparmor_parser) UND die setcap-Erteilung
 Zweig               auf `origin/v2` hochgeladen, zuletzt 2026-10-17. Kein Hash hier: er veraltete
                     mit jedem Push — den Stand zeigt `git ls-remote origin refs/heads/v2`
-Release             v2.0.7 — veröffentlicht 2026-10-28 (Tag auf 1f07de9, „Latest“). Von außen
+Release             v2.0.8 — veröffentlicht 2026-12-31 (Tag auf 0a984f3, „Latest“). Von außen
+                    gegengeprüft: sieben Dateien frisch geladen, `sha256sum -c` 5× OK, install.sh
+                    gleich dem Repo, Notes zurückgelesen → `verify:notes --since v2.0.7 --until
+                    v2.0.8` sauber.
+                    Davor v2.0.7 — veröffentlicht 2026-10-28 (Tag auf fc2606c). Von außen
                     gegengeprüft: sieben Dateien frisch geladen, `sha256sum -c` 5× OK, install.sh
                     gleich dem Repo und englisch, jeder Datei-Link aus README/liesmich 200, Notes
                     zurückgelesen → `verify:notes --since v2.0.6 --until v2.0.7` sauber.
@@ -2911,3 +2915,15 @@ Belege oben in „Pakete“ und „Release“. Notes-Tor: der Remote-ID-Abschnit
 - **Startfehler im Quellbaum nach dem Anheben der Pakete:** Electron 43.10 lädt sein Programm nicht mehr bei `npm ci`;
   `electron-vite` brach mit „Electron uninstall“ ab. `electron:ensure` läuft jetzt vor `dev`, `start` und `test`.
   Ausgelieferte Pakete betraf das nicht.
+
+## 2026-12-31 — 2.0.8 veröffentlicht
+
+Inhalt: ZeroTier 1.16.2 mit Patch (`2612f73`), Remote ID nicht mehr in Fehlermeldungen (`d91309e`), Meldung nennt ZeroTier
+(`b570c85`), Backup mit Unterordnern (`bfcf362`), Electron 43.10.1 (`f9a268c`). Belege oben in „Pakete“ und „Release“.
+- `npm audit`: 1 mittel (i18next, GHSA-6jcc-5g8w-32mx, Fix nur mit Hauptversion 27). `addResourceBundle` bekommt nur die
+  mitgelieferten Kataloge.
+- **CI rot auf `3f03714`, zweiter Lauf auf demselben Commit grün:** Der E2E-Test zählte ein fehlgeschlagenes App-Icon, bevor
+  `onError` es durch den Anfangsbuchstaben ersetzt hatte. Lokal 1 von 30 rot; mit Abwarten 60 von 60 grün, ein dauerhaft
+  kaputtes Bild macht ihn weiter rot.
+- Der Remote-ID-Beitritt ist am Bau mit derselben ZeroTier-Datei gemessen, nicht noch einmal am fertigen 2.0.8-Paket.
+- Als Nächstes entschieden: Zima Net im Client, als eigenes Release.

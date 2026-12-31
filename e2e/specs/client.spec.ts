@@ -161,13 +161,20 @@ test('signing in loads files, photos and apps with real content', async () => {
 
     // Images the renderer asked for and did not get. Grey squares are invisible to every
     // assertion that only counts elements.
-    const broken = await page.evaluate(
-      () =>
-        Array.from(document.querySelectorAll('img')).filter(
-          (img) => img.complete && img.naturalWidth === 0,
-        ).length,
-    )
-    expect(broken).toBe(0)
+    //
+    // Polled: a failed app icon is replaced by the app's initial in `onError`, so for a moment
+    // the failed <img> is still there. A single look hit that moment in 1 of 30 runs and in CI
+    // (2026-12-31). An image that STAYS broken still fails here.
+    await expect
+      .poll(async () =>
+        page.evaluate(
+          () =>
+            Array.from(document.querySelectorAll('img')).filter(
+              (img) => img.complete && img.naturalWidth === 0,
+            ).length,
+        ),
+      )
+      .toBe(0)
 
     for (const section of ['device', 'files', 'photos', 'apps']) {
       await page.click(`nav button[data-nav="${section}"]`)
