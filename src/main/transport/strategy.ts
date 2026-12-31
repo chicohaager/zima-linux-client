@@ -184,9 +184,17 @@ export const remoteIdStrategy = async (
       priority: index,
     })),
     unavailableReason:
-      hosts.length === 0
-        ? `network ${networkId} is ${network.status} and announces no route to derive an address from`
-        : null,
+      hosts.length > 0
+        ? null
+        : network.status === 'REQUESTING_CONFIGURATION'
+          ? // The device is the controller of its own network, so a configuration that never comes
+            // means the DEVICE did not answer over ZeroTier. Measured 2026-12-31 against a device
+            // whose ZeroTier service was off while Zima Net was running.
+            `the device did not answer over ZeroTier (network ${networkId} is ${network.status}). ` +
+            'Either ZeroTier is switched off on the device, the device is offline, or a firewall ' +
+            'blocks ZeroTier. This client uses ZeroTier for the Remote ID; it cannot connect ' +
+            'through Zima Net.'
+          : `network ${networkId} is ${network.status} and announces no route to derive an address from`,
   }
 }
 
