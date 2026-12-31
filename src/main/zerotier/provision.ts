@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { chmodSync, copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs'
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { app } from 'electron'
@@ -43,7 +43,7 @@ export const managedBinaryPath = (): string =>
   join(homedir(), '.local', 'lib', 'zima-linux-client', 'zerotier', 'zerotier-one')
 
 /** The bundled original, packaged or in the source tree. */
-const bundledBinaryPath = (): string =>
+export const bundledBinaryPath = (): string =>
   app.isPackaged
     ? join(process.resourcesPath, 'zerotier', process.arch, 'zerotier-one')
     : join(app.getAppPath(), 'bin', 'zerotier', process.arch, 'zerotier-one')
@@ -95,15 +95,26 @@ export const readState = (): ProvisionState => {
 }
 
 /**
- * Copies the bundled binary into place if it is missing or stale.
+ * Whether our copy is still the binary this version ships.
  *
- * Compared by size rather than by mtime: a copy carries its own timestamp, while a version
- * bump changes the bytes. Cheap, and it does not go stale the way a recorded version string
- * would.
+ * Compared by content: a copy carries its own mtime, and a rebuild that only adds a bounds
+ * check can keep the size. True when there is nothing to compare with — without a bundled
+ * binary the copy is all there is.
+ */
+export const isManagedCurrent = (): boolean => {
+  const target = managedBinaryPath()
+  const source = bundledBinaryPath()
+  if (!existsSync(source) || !existsSync(target)) return true
+  if (statSync(target).size !== statSync(source).size) return false
+  return readFileSync(target).equals(readFileSync(source))
+}
+
+/**
+ * Copies the bundled binary into place if it is missing or stale.
  *
  * 🔴 Copying REMOVES file capabilities — `copyFileSync` does not carry extended attributes,
  * and a fresh copy would silently drop a grant the user already gave. So a copy only happens
- * when the sizes differ, and the state is read back afterwards rather than assumed.
+ * when the contents differ, and the state is read back afterwards rather than assumed.
  */
 const ensureCopied = (): Result<string> => {
   const target = managedBinaryPath()
@@ -114,12 +125,11 @@ const ensureCopied = (): Result<string> => {
     )
   }
   try {
-    const sourceSize = statSync(source).size
-    if (existsSync(target) && statSync(target).size === sourceSize) return ok(target)
+    if (existsSync(target) && isManagedCurrent()) return ok(target)
     mkdirSync(join(target, '..'), { recursive: true })
     copyFileSync(source, target)
     chmodSync(target, 0o755)
-    logger.info('zerotier.binary-installed', { target, bytes: sourceSize })
+    logger.info('zerotier.binary-installed', { target, bytes: statSync(target).size })
     return ok(target)
   } catch (cause) {
     return err(

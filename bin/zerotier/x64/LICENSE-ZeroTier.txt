@@ -1,0 +1,4 @@
+zerotier-one 1.16.2, built from https://github.com/zerotier/ZeroTierOne commit fe29cd88886e4f58547ba7f740b2d73eb49ab222
+with the changes in scripts/zerotier/ (CVE-2026-155976.patch, Dockerfile) of https://github.com/chicohaager/zima-linux-client
+Built without the source under nonfree/. Licensed under the Mozilla Public License 2.0:
+https://mozilla.org/MPL/2.0/

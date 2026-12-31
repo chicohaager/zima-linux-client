@@ -2881,3 +2881,30 @@ Belege oben in „Pakete“ und „Release“. Notes-Tor: der Remote-ID-Abschnit
   `node_modules`); Ursache weiter ungemessen.
 - **ZeroTier-Testmitglieder auf nas-test:** nach dem Zurücksetzen der Remote ID (Rückmeldung 28.10.) hat der Controller nur noch ein Netz
   (angelegt 16:57) mit der Box als einzigem Mitglied — die Testidentitäten sind mit dem alten Netz weg.
+
+## 2026-12-31 — nach 2.0.7: ZeroTier 1.16.2 selbst gebaut, Pakete angehoben (nicht veröffentlicht)
+
+**Anlass:** Rückmeldung eines Nutzers: Verbinden per Remote ID geht vom Mac, nicht vom Linux-Client.
+
+- **Symptom nachgestellt** (ausgeliefertes 2.0.7, Gerät mit ZimaOS v1.8.1, dort `zerotier-one` aus und `znet` an): nach
+  32 s „is REQUESTING_CONFIGURATION and announces no route“. Gegenprobe an einem zweiten Gerät (v1.8.1, ZeroTier an):
+  Anmeldeformular nach 6,4 s. Ob das Gerät des Nutzers in diesem Zustand ist, ist nicht bekannt.
+- Der Linux-Client kann nur ZeroTier. Zima Net ist auf v1.8.1 per `80-znet.preset` ab Werk an; für `zerotier-one` gibt
+  es kein Preset, die Unit liegt unter `/usr/local/systemd/system` und wird zur Laufzeit verlinkt.
+- **Meldung:** bleibt das Netz bei `REQUESTING_CONFIGURATION`, nennt der Grund jetzt Gerät, ZeroTier und die fehlende
+  Zima-Net-Unterstützung (`strategy.ts`, Test vorher rot). Beide geprüften Geräte sind Controller ihres eigenen Netzes
+  (Netz-ID beginnt mit ihrer ZeroTier-Adresse).
+- **ZeroTier 1.14.2 → 1.16.2 plus `CVE-2026-155976.patch`** (`scripts/zerotier/`): der Teilnehmer-Dienst schrieb bei mehr
+  als 128 Capabilities/Tags in der Netz-Konfiguration über das Feld hinaus; betroffen 1.6.2 bis 1.16.2, kein Release
+  mit Fix. Der Bau verlangt den Grenztest ungepatcht rot (200 von 200) und gepatcht grün (128), je Architektur.
+  Patch entfernen, sobald ein Upstream-Release die Prüfung enthält.
+- `bin/zerotier/SHA256SUMS` + `bundledBinaries.test.ts`: das ausgelieferte Programm ist das getestete. Zwei getrennte
+  Bauten (8 und 20 Jobs) waren je Architektur byte-gleich.
+- **Alte Kopie gewann nach einem Update:** `~/.local/lib/zima-linux-client/zerotier/zerotier-one` mit Capability hatte
+  Vorrang vor dem Programm im Paket, 1.14.2 wäre also weitergelaufen. `locateBinary` nimmt sie nur noch, wenn sie
+  inhaltsgleich mit dem Paket ist (`staleBinary.test.ts`, vorher 2 von 4 rot).
+- **Fertiges Paket gemessen** (`.deb`, frischer `ubuntu:24.04`-Container, leeres Profil, Remote ID): Capability gesetzt,
+  Formular nach 6,4 s, Anmeldung, Gerät/Dateien/Fotos/Apps ohne Fehlerhinweis.
+- **Startfehler im Quellbaum nach dem Anheben der Pakete:** Electron 43.10 lädt sein Programm nicht mehr bei `npm ci`;
+  `electron-vite` brach mit „Electron uninstall“ ab. `electron:ensure` läuft jetzt vor `dev`, `start` und `test`.
+  Ausgelieferte Pakete betraf das nicht.

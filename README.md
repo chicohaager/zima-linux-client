@@ -85,6 +85,7 @@ trees, not one restyled.
 - **Connect by Remote ID** — the device's ZeroTier network ID. Joining the network, deriving the
   device address and probing it happens in one step. If you moved the device's WebUI port away
   from 80, enter it next to the Remote ID — over the tunnel there is no mDNS to read it from.
+  This needs ZeroTier running on the device; Zima Net is a separate service the client cannot use.
 
 The scheme is never guessed from the port: a device on port 443 is addressed as plain HTTP first,
 and only the device's own answer that the port speaks TLS switches it to HTTPS. Every candidate
@@ -113,7 +114,9 @@ address goes through the same probe, and a named reason comes back instead of an
   "unreviewed" in the language menu.
 - **ZeroTier ships with the client**, as its own binary under
   `/opt/ZimaOS Client/resources/zerotier/<arch>/`, granted `CAP_NET_ADMIN` during installation.
-  Nothing is downloaded, and an existing system-wide ZeroTier is left untouched.
+  Nothing is downloaded, and an existing system-wide ZeroTier is left untouched. The binary is
+  ZeroTier 1.16.2 built by `scripts/zerotier/build.sh` with one added bounds check for
+  CVE-2026-155976, which no upstream release has fixed yet (checked 2026-12-31).
 - **Tailscale is detected, never operated.** If a tunnel is already running it is used. Nothing
   is started, stopped or reconfigured, and no DNS setting is touched.
 - **Only the refresh token is stored, never the password** — in the app's profile folder, encrypted

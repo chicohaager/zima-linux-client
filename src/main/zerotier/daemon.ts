@@ -7,7 +7,7 @@ import { logger } from '@main/logging/logger'
 import { diagnoseJoin } from './diagnosis'
 import { JOIN_WAIT, REAL_CLOCK, waitForJoin } from './joinWait'
 import { isNetworkId } from './networkId'
-import { hasNetAdmin, managedBinaryPath } from './provision'
+import { bundledBinaryPath, hasNetAdmin, isManagedCurrent, managedBinaryPath } from './provision'
 import {
   canEscapeProcessTree,
   processHasNetAdmin,
@@ -152,13 +152,17 @@ const daemonComplaint = (): string | null => lastDaemonError
  * capabilities, it works, and refusing to use it then would be pedantry.
  */
 export const locateBinary = (): { path: string; origin: 'managed' | 'system' | 'bundled' } | null => {
-  const bundled = app.isPackaged
-    ? join(process.resourcesPath, 'zerotier', process.arch, 'zerotier-one')
-    : join(app.getAppPath(), 'bin', 'zerotier', process.arch, 'zerotier-one')
-
+  /*
+   * A managed copy from an older version is not a candidate at all. Its capability made it win
+   * over the binary of an updated package, so a security fix in zerotier-one never ran
+   * (measured 2026-12-31, CVE-2026-155976). Provisioning replaces it.
+   */
+  const managed = isManagedCurrent()
+    ? [{ path: managedBinaryPath(), origin: 'managed' as const }]
+    : []
   const candidates = [
-    { path: managedBinaryPath(), origin: 'managed' as const },
-    { path: bundled, origin: 'bundled' as const },
+    ...managed,
+    { path: bundledBinaryPath(), origin: 'bundled' as const },
     { path: '/usr/sbin/zerotier-one', origin: 'system' as const },
     { path: '/usr/bin/zerotier-one', origin: 'system' as const },
   ].filter((candidate) => existsSync(candidate.path))

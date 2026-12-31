@@ -11,21 +11,17 @@ scripts/distro-matrix.sh:/home/zima
 # Third-party package-author address carried inside npm metadata (public upstream value, not ours).
 package-lock.json:i@izs.me
 #
-# Third-party ZeroTier binaries (bundled, used by daemon.ts/provision.ts): the upstream build machine's cargo
-# registry path and OpenSSL/glibc author addresses compiled into them. Not ours; checked 2026-10-15 with `strings`.
+# ZeroTier binaries (bundled, used by daemon.ts/provision.ts): OpenSSL/glibc author
+# addresses compiled into them. Not ours; checked 2026-12-31 (own build, scripts/zerotier).
 bin/zerotier/arm64/zerotier-cli:appro@openssl.org
 bin/zerotier/arm64/zerotier-cli:keld@dkuug.dk
-bin/zerotier/arm64/zerotier-cli:/home/me
-bin/zerotier/arm64/zerotier-cli:/home/m
+bin/zerotier/arm64/zerotier-cli:xiaokang.qian@arm.com
 bin/zerotier/arm64/zerotier-one:appro@openssl.org
 bin/zerotier/arm64/zerotier-one:keld@dkuug.dk
-bin/zerotier/arm64/zerotier-one:/home/me
-bin/zerotier/arm64/zerotier-one:/home/m
+bin/zerotier/arm64/zerotier-one:xiaokang.qian@arm.com
 bin/zerotier/x64/zerotier-cli:appro@openssl.org
-bin/zerotier/x64/zerotier-cli:/home/me
 bin/zerotier/x64/zerotier-cli:keld@dkuug.dk
 bin/zerotier/x64/zerotier-one:appro@openssl.org
-bin/zerotier/x64/zerotier-one:/home/me
 bin/zerotier/x64/zerotier-one:keld@dkuug.dk
 #
 # UI input placeholder "nas.local or 192.168.0.100" — an invented example address shown to users.
