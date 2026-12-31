@@ -137,7 +137,7 @@ export const remoteIdStrategy = async (
     return {
       kind: 'remote-id',
       candidates: [],
-      unavailableReason: `"${remoteId.trim().slice(0, 24)}" is not a 16-character Remote ID`,
+      unavailableReason: `this is not a Remote ID: it has ${remoteId.trim().length} characters, a Remote ID has 16 (0-9, a-f)`,
     }
   }
 
@@ -160,8 +160,8 @@ export const remoteIdStrategy = async (
         // "the daemon does not list it" standing in for an unreadable API — the symptom
         // wearing the cause's clothes.
         (joined.value.problem === null
-          ? `joined ${networkId} but the daemon does not list it`
-          : `joined ${networkId} but its state is unreadable: ${joined.value.problem}`),
+          ? 'joined the network but the daemon does not list it'
+          : `joined the network but its state is unreadable: ${joined.value.problem}`),
     }
   }
   // ACCESS_DENIED is the one state worth naming on its own: it means a PRIVATE network
@@ -170,11 +170,13 @@ export const remoteIdStrategy = async (
     return {
       kind: 'remote-id',
       candidates: [],
-      unavailableReason: `network ${networkId} refused this machine (ACCESS_DENIED)`,
+      unavailableReason: 'the network refused this machine (ACCESS_DENIED)',
     }
   }
 
   const hosts = zerotier.deviceCandidates(network)
+  // No reason here names the network: its ID is the Remote ID, a secret, and users paste this line
+  // into bug reports.
   return {
     kind: 'remote-id',
     candidates: hosts.map((host, index) => ({
@@ -190,11 +192,11 @@ export const remoteIdStrategy = async (
           ? // The device is the controller of its own network, so a configuration that never comes
             // means the DEVICE did not answer over ZeroTier. Measured 2026-12-31 against a device
             // whose ZeroTier service was off while Zima Net was running.
-            `the device did not answer over ZeroTier (network ${networkId} is ${network.status}). ` +
+            `the device did not answer over ZeroTier (network status ${network.status}). ` +
             'Either ZeroTier is switched off on the device, the device is offline, or a firewall ' +
             'blocks ZeroTier. This client uses ZeroTier for the Remote ID; it cannot connect ' +
             'through Zima Net.'
-          : `network ${networkId} is ${network.status} and announces no route to derive an address from`,
+          : `the network is ${network.status} and announces no route to derive an address from`,
   }
 }
 

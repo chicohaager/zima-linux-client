@@ -2894,6 +2894,9 @@ Belege oben in „Pakete“ und „Release“. Notes-Tor: der Remote-ID-Abschnit
 - **Meldung:** bleibt das Netz bei `REQUESTING_CONFIGURATION`, nennt der Grund jetzt Gerät, ZeroTier und die fehlende
   Zima-Net-Unterstützung (`strategy.ts`, Test vorher rot). Beide geprüften Geräte sind Controller ihres eigenen Netzes
   (Netz-ID beginnt mit ihrer ZeroTier-Adresse).
+- **Remote ID stand im Klartext in der Fehlerzeile des Fensters** (auch in 2.0.7; maskiert waren nur die Logs) — genau die
+  Zeile, die ein Nutzer in eine Fehlermeldung kopiert. Keine Meldung nennt sie mehr, auch nicht vertippt und nicht im
+  API-Pfad (`remoteIdNoAnswer.test.ts` vorher 6 rot, `errorMask.test.ts` 2 rot).
 - **ZeroTier 1.14.2 → 1.16.2 plus `CVE-2026-155976.patch`** (`scripts/zerotier/`): der Teilnehmer-Dienst schrieb bei mehr
   als 128 Capabilities/Tags in der Netz-Konfiguration über das Feld hinaus; betroffen 1.6.2 bis 1.16.2, kein Release
   mit Fix. Der Bau verlangt den Grenztest ungepatcht rot (200 von 200) und gepatcht grün (128), je Architektur.

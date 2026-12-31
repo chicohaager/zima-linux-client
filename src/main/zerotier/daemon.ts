@@ -211,6 +211,8 @@ const readToken = (): string | null => {
 }
 
 const callApi = async <T>(path: string, init: RequestInit = {}): Promise<Result<T>> => {
+  // The context of an error reaches the window, and `/network/<id>` ends in the Remote ID.
+  const shownPath = path.replace(/[0-9a-f]{16}/gi, '<remote-id>')
   const token = readToken()
   if (token === null) {
     return err(
@@ -228,7 +230,7 @@ const callApi = async <T>(path: string, init: RequestInit = {}): Promise<Result<
     if (!response.ok) {
       return err(
         appError('unexpected-status', `zerotier api HTTP ${response.status}`, 'error.zerotierApi', {
-          path,
+          path: shownPath,
           status: response.status,
         }),
       )
@@ -236,7 +238,7 @@ const callApi = async <T>(path: string, init: RequestInit = {}): Promise<Result<
     const text = await response.text()
     return ok((text.length === 0 ? null : JSON.parse(text)) as T)
   } catch (cause) {
-    return err(fromUnknown(cause, { path }))
+    return err(fromUnknown(cause, { path: shownPath }))
   }
 }
 
@@ -511,7 +513,7 @@ const rejectBadId = (networkId: string): Result<never> | null =>
         // `error.invalidRequest` rather than a new key: this guard should never fire in
         // normal use, so the honest message is that the request was rejected before it was
         // sent because this client built it wrong.
-        appError('parameters', `not a ZeroTier network id: ${networkId.slice(0, 24)}`,
+        appError('parameters', 'not a ZeroTier network id',
           'error.invalidRequest', { length: networkId.length }),
       )
 
