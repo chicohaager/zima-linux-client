@@ -5,8 +5,7 @@ built in and Tailscale used when it is already there.
 
 > **Branch `v2` · version 2.0.8 · latest release
 > [`v2.0.8`](https://github.com/chicohaager/zima-linux-client/releases/tag/v2.0.8) (2026-12-31)**
-> — a rewrite of the client. The 0.9.x line lives on
-> [`main`](https://github.com/chicohaager/zima-linux-client/tree/main) and in the tag
+> — a rewrite of the client. The 0.9.x line lives in the tag
 > [`v0.9.23`](https://github.com/chicohaager/zima-linux-client/tree/v0.9.23).
 >
 > What is built and what is measured, with the command behind each claim:

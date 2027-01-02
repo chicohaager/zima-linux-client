@@ -5,8 +5,7 @@ eingebautem ZeroTier und Tailscale, wenn es schon da ist.
 
 > **Branch `v2` · Version 2.0.8 · aktuelles Release
 > [`v2.0.8`](https://github.com/chicohaager/zima-linux-client/releases/tag/v2.0.8) (2026-12-31)**
-> — eine Neuentwicklung des Clients. Die 0.9.x-Linie lebt auf
-> [`main`](https://github.com/chicohaager/zima-linux-client/tree/main) und im Tag
+> — eine Neuentwicklung des Clients. Die 0.9.x-Linie lebt im Tag
 > [`v0.9.23`](https://github.com/chicohaager/zima-linux-client/tree/v0.9.23).
 >
 > Was gebaut und was gemessen ist, mit dem Kommando hinter jeder Aussage:

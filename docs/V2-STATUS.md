@@ -2492,7 +2492,8 @@ Die Matrix liest jetzt auch den Launcher nach dem Reinstall ab.
 
 ## Alt-Stand
 
-Der 0.9.23-Code liegt auf `main` und im Tag `v0.9.23` (Commit `22ddb3c`), dort weiter baubar.
+Der 0.9.23-Code liegt im Tag `v0.9.23` (Commit `ebc7110`). Der Zweig `main` wurde am 2027-01-02
+gelöscht, `v2` ist seitdem der Hauptzweig.
 Auf `v2` lag bis 2026-10-15 eine Kopie unter `legacy-0.9/` (64 Dateien, per `git mv`). Sie wurde
 von keinem Build, Test oder Paket gelesen und ist am 2026-10-15 entfernt worden, zusammen mit
 `zima-zerotier.service` und `com.zimaos.zerotier.policy` aus dem Wurzelverzeichnis sowie
